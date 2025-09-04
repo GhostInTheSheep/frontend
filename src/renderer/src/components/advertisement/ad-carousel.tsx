@@ -34,7 +34,7 @@ export const AdCarousel: React.FC<AdCarouselProps> = memo(({
   const [isAudioMode] = useState(defaultAudioEnabled);
   const videoRef = useRef<HTMLVideoElement>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  const { micOn, startMic } = useVAD();
+  const { startMic } = useVAD();
   
   // 使用WebSocket Context
   const { sendMessage, wsState: _wsState, baseUrl } = useWebSocket();
@@ -421,6 +421,8 @@ export const AdCarousel: React.FC<AdCarouselProps> = memo(({
           type: 'adaptive-vad-control',
           action: 'stop'
         });
+        // 彻底释放音频上下文等资源
+        adAudioMonitor.dispose().catch(() => {});
       }
     };
   }, [isAudioMode, enableAudioWithVAD, sendMessage]);

@@ -252,31 +252,5 @@ export const settingStyles = {
       maxW: 'lg',
       css: { '--field-label-width': '120px' },
     },
-    emotionMap: {
-      title: {
-        fontWeight: '600',
-        mb: 3,
-        color: 'gray.800',
-        fontSize: 'md',
-      },
-      entry: {
-        mb: 2,
-        p: 2,
-        bg: 'gray.50',
-        borderRadius: 'md',
-        border: '1px solid',
-        borderColor: 'gray.200',
-      },
-      button: {
-        colorPalette: 'blue',
-        size: 'sm',
-        variant: 'solid',
-      },
-      deleteButton: {
-        colorPalette: 'red',
-        size: 'sm',
-        variant: 'outline',
-      },
-    },
   },
 };

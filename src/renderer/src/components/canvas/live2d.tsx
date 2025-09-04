@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
-import { memo, useEffect } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { useLive2DConfig } from "@/context/live2d-config-context";
 import { useIpcHandlers } from "@/hooks/utils/use-ipc-handlers";
 import { useLive2DModel } from "@/hooks/canvas/use-live2d-model";
@@ -50,28 +50,77 @@ export const Live2D = memo(({ isPet }: Live2DProps): JSX.Element => {
     };
   }, [modelRef.current]); // window.live2d.expression() / getExpressions() / setRandomExpression()
 
+  // ==== Zero-distortion stage scaling (contain/cover) ====
+  // Read optional design/fit from URL (fallback to defaults for pet/fullscreen and container for normal)
+  const outerRef = useRef<HTMLDivElement | null>(null);
+  const [scaleState, setScaleState] = useState({ scale: 1, ml: 0, mt: 0 });
+
+  const getParam = (k: string, d: string) => new URLSearchParams(location.search).get(k) || d;
+  const fitMode = getParam("fit", "contain"); // contain | cover
+
+  // Default design size; if not provided, use a sane portrait default. You can adjust via URL ?dw&dh
+  const designW = parseInt(getParam("dw", "320"), 10);
+  const designH = parseInt(getParam("dh", "880"), 10);
+
+  useEffect(() => {
+    if (!outerRef.current) return;
+    const el = outerRef.current;
+    const compute = () => {
+      const rect = el.getBoundingClientRect();
+      const targetW = rect.width || 1;
+      const targetH = rect.height || 1;
+      const scContain = Math.min(targetW / designW, targetH / designH);
+      const scCover = Math.max(targetW / designW, targetH / designH);
+      const scale = fitMode === "cover" ? scCover : scContain;
+      const usedW = designW * scale;
+      const usedH = designH * scale;
+      const ml = (targetW - usedW) / 2;
+      const mt = (targetH - usedH) / 2;
+      setScaleState({ scale, ml, mt });
+    };
+    const ro = new ResizeObserver(compute);
+    ro.observe(el);
+    compute();
+    return () => ro.disconnect();
+  }, [designW, designH, fitMode]);
+
   return (
     <div
-      ref={containerRef}
+      ref={outerRef}
       style={{
         width: isPet ? "100vw" : "100%",
         height: isPet ? "100vh" : "100%",
-        pointerEvents: isPet && forceIgnoreMouse ? "none" : "auto",
         overflow: "hidden",
         opacity: isLoading ? 0 : 1,
         transition: "opacity 0.3s ease-in-out",
+        background: "transparent",
       }}
     >
-      <canvas
-        id="canvas"
-        ref={canvasRef}
+      <div
+        ref={containerRef}
         style={{
-          width: "100%",
-          height: "100%",
+          width: `${designW}px`,
+          height: `${designH}px`,
+          transformOrigin: "top left",
+          transform: `scale(${scaleState.scale})`,
+          marginLeft: `${scaleState.ml}px`,
+          marginTop: `${scaleState.mt}px`,
+          marginRight: `${scaleState.ml}px`,
+          marginBottom: `${scaleState.mt}px`,
           pointerEvents: isPet && forceIgnoreMouse ? "none" : "auto",
-          display: "block",
         }}
-      />
+      >
+        <canvas
+          id="canvas"
+          ref={canvasRef}
+          style={{
+            width: "100%",
+            height: "100%",
+            pointerEvents: isPet && forceIgnoreMouse ? "none" : "auto",
+            display: "block",
+          }}
+        />
+      </div>
     </div>
   );
 });

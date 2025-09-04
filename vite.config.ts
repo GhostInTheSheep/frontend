@@ -60,6 +60,51 @@ const createConfig = (outDir: string) => ({
       overlay: true,
       clientPort: DEV_PORT,
     },
+    // ✅ 本地开发代理到后端（WS/静态/API/媒体）
+    proxy: {
+      '/client-ws': {
+        target: 'ws://127.0.0.1:12393',
+        ws: true,
+        changeOrigin: true,
+      },
+      '/tts-ws': {
+        target: 'ws://127.0.0.1:12393',
+        ws: true,
+        changeOrigin: true,
+      },
+      '/api': {
+        target: 'http://127.0.0.1:12393',
+        changeOrigin: true,
+      },
+      '/ads': {
+        target: 'http://127.0.0.1:12393',
+        changeOrigin: true,
+      },
+      '/videos': {
+        target: 'http://127.0.0.1:12393',
+        changeOrigin: true,
+      },
+      '/web-tool': {
+        target: 'http://127.0.0.1:12393',
+        changeOrigin: true,
+      },
+      '/cache': {
+        target: 'http://127.0.0.1:12393',
+        changeOrigin: true,
+      },
+      '/live2d-models': {
+        target: 'http://127.0.0.1:12393',
+        changeOrigin: true,
+      },
+      '/avatars': {
+        target: 'http://127.0.0.1:12393',
+        changeOrigin: true,
+      },
+      '/bg': {
+        target: 'http://127.0.0.1:12393',
+        changeOrigin: true,
+      },
+    },
     // ✅ 监听文件变化
     watch: {
       usePolling: false,
