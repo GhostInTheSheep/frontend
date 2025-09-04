@@ -415,6 +415,10 @@ const WebSocketHandler = memo(({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     wsService.connect(wsUrl);
+    return () => {
+      // 组件卸载时主动断开连接，避免悬挂的WebSocket
+      wsService.disconnect();
+    };
   }, [wsUrl]);
 
   useEffect(() => {

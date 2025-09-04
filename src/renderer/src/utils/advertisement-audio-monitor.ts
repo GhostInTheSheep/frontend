@@ -100,9 +100,36 @@ export class AdvertisementAudioMonitor {
       }
       this.source = null;
     }
+    // 断开分析器与输出的连接，确保无残留音频链路
+    if (this.analyser) {
+      try {
+        this.analyser.disconnect();
+      } catch (error) {
+        console.warn('断开分析器连接时出错:', error);
+      }
+    }
     
     this.isMonitoring = false;
     console.log('🔇 停止监听广告音频');
+  }
+
+  /**
+   * 完整释放资源：关闭AudioContext并清理引用
+   */
+  public async dispose(): Promise<void> {
+    try {
+      this.stopMonitoring();
+      if (this.audioContext && this.audioContext.state !== 'closed') {
+        await this.audioContext.close();
+        console.log('🧹 广告音频上下文已关闭');
+      }
+    } catch (error) {
+      console.warn('关闭音频上下文时出错:', error);
+    } finally {
+      this.audioContext = null;
+      this.analyser = null;
+      this.dataArray = null;
+    }
   }
 
   /**

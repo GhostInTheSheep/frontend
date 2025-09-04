@@ -5,6 +5,7 @@ import {
   useState,
   useMemo,
   useCallback,
+  useEffect,
   ReactNode,
 } from 'react';
 import { toaster } from '@/components/ui/toaster';
@@ -149,6 +150,22 @@ export function CameraProvider({ children }: { children: ReactNode }) {
       backgroundStreamRef.current = null;
       setIsBackgroundStreaming(false);
     }
+  }, []);
+
+  // Cleanup streams on unmount to avoid camera LED staying on / resource leaks
+  useEffect(() => {
+    return () => {
+      try {
+        if (streamRef.current) {
+          streamRef.current.getTracks().forEach((track) => track.stop());
+          streamRef.current = null;
+        }
+        if (backgroundStreamRef.current) {
+          backgroundStreamRef.current.getTracks().forEach((track) => track.stop());
+          backgroundStreamRef.current = null;
+        }
+      } catch (_) {}
+    };
   }, []);
 
   // Memoized context value

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { toaster } from "@/components/ui/toaster";
 
 interface ScreenCaptureContextType {
@@ -69,6 +69,17 @@ export function ScreenCaptureProvider({ children }: { children: ReactNode }) {
       setIsStreaming(false);
     }
   };
+
+  // Ensure media tracks are stopped when provider unmounts
+  useEffect(() => {
+    return () => {
+      try {
+        if (stream) {
+          stream.getTracks().forEach((track) => track.stop());
+        }
+      } catch (_) {}
+    };
+  }, [stream]);
 
   return (
     <ScreenCaptureContext.Provider

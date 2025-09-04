@@ -11,7 +11,8 @@ import {
   Text,
   Kbd,
   Heading,
-  Flex
+  Flex,
+  useBreakpointValue
 } from '@chakra-ui/react';
 import { BsMicFill, BsMicMuteFill, BsPaperclip } from 'react-icons/bs';
 import { IoHandRightSharp } from 'react-icons/io5';
@@ -47,6 +48,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ isOpen, onClose }) => {
   const [activeSettingTab, setActiveSettingTab] = useState('general');
   const [saveHandlers, setSaveHandlers] = useState<(() => void)[]>([]);
   const [cancelHandlers, setCancelHandlers] = useState<(() => void)[]>([]);
+  const isSmallScreen = useBreakpointValue({ base: true, md: false });
   
   const { status: aiState } = useAiStore();
   const { createNewHistory } = useSidebar();
@@ -148,15 +150,15 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ isOpen, onClose }) => {
     >
       <Box
         bg="white"
-        borderRadius="xl"
-        width="90vw"
-        height="90vh"
-        maxWidth="1200px"
-        border="1px solid"
-        borderColor="gray.300"
+        borderRadius={{ base: 0, md: 'xl' }}
+        width={{ base: '100vw', md: '90vw' }}
+        height={{ base: '100vh', md: '90vh' }}
+        maxWidth={{ base: '100vw', md: '1200px' }}
+        border={{ base: 'none', md: '1px solid' }}
+        borderColor={{ base: 'transparent', md: 'gray.300' }}
         overflow="hidden"
         position="relative"
-        boxShadow="2xl"
+        boxShadow={{ base: 'none', md: '2xl' }}
       >
         {/* 头部 */}
         <Flex
@@ -188,53 +190,96 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ isOpen, onClose }) => {
         </Flex>
 
         {/* 主要区域 */}
-        <Grid templateColumns="200px 1fr" h="calc(100% - 80px)">
-          {/* 左侧导航 */}
-          <Box
-            bg="gray.100"
-            p="4"
-            borderRight="1px solid"
-            borderColor="gray.200"
-          >
-            <VStack gap={2} align="stretch">
-              <Button
-                variant={activeSection === 'chat' ? 'solid' : 'ghost'}
-                colorPalette="blue"
-                onClick={() => setActiveSection('chat')}
-                justifyContent="flex-start"
-              >
-                <HStack gap={2}>
-                  <FiMessageCircle />
-                  <Text>💬 チャット履歴</Text>
-                </HStack>
-              </Button>
-              <Button
-                variant={activeSection === 'settings' ? 'solid' : 'ghost'}
-                colorPalette="blue"
-                onClick={() => setActiveSection('settings')}
-                justifyContent="flex-start"
-              >
-                <HStack gap={2}>
-                  <FiSettings />
-                  <Text>⚙️ 設定</Text>
-                </HStack>
-              </Button>
-              <Button
-                variant={activeSection === 'controls' ? 'solid' : 'ghost'}
-                colorPalette="blue"
-                onClick={() => setActiveSection('controls')}
-                justifyContent="flex-start"
-              >
-                <HStack gap={2}>
-                  <FiMic />
-                  <Text>🎙️ 制御・状態</Text>
-                </HStack>
-              </Button>
-            </VStack>
-          </Box>
+        <Grid
+          templateColumns={{ base: '1fr', md: '200px 1fr' }}
+          h="calc(100% - 80px)"
+        >
+          {/* 导航：小屏顶部横排，大屏左侧竖排 */}
+          {isSmallScreen ? (
+            <Box bg="gray.100" p="3" borderBottom="1px solid" borderColor="gray.200">
+              <HStack gap={2} justify="space-between">
+                <Button
+                  size="sm"
+                  variant={activeSection === 'chat' ? 'solid' : 'ghost'}
+                  colorPalette="blue"
+                  onClick={() => setActiveSection('chat')}
+                >
+                  <HStack gap={2}>
+                    <FiMessageCircle />
+                    <Text>💬 チャット履歴</Text>
+                  </HStack>
+                </Button>
+                <Button
+                  size="sm"
+                  variant={activeSection === 'settings' ? 'solid' : 'ghost'}
+                  colorPalette="blue"
+                  onClick={() => setActiveSection('settings')}
+                >
+                  <HStack gap={2}>
+                    <FiSettings />
+                    <Text>⚙️ 設定</Text>
+                  </HStack>
+                </Button>
+                <Button
+                  size="sm"
+                  variant={activeSection === 'controls' ? 'solid' : 'ghost'}
+                  colorPalette="blue"
+                  onClick={() => setActiveSection('controls')}
+                >
+                  <HStack gap={2}>
+                    <FiMic />
+                    <Text>🎙️ 制御・状態</Text>
+                  </HStack>
+                </Button>
+              </HStack>
+            </Box>
+          ) : (
+            <Box
+              bg="gray.100"
+              p="4"
+              borderRight="1px solid"
+              borderColor="gray.200"
+            >
+              <VStack gap={2} align="stretch">
+                <Button
+                  variant={activeSection === 'chat' ? 'solid' : 'ghost'}
+                  colorPalette="blue"
+                  onClick={() => setActiveSection('chat')}
+                  justifyContent="flex-start"
+                >
+                  <HStack gap={2}>
+                    <FiMessageCircle />
+                    <Text>💬 チャット履歴</Text>
+                  </HStack>
+                </Button>
+                <Button
+                  variant={activeSection === 'settings' ? 'solid' : 'ghost'}
+                  colorPalette="blue"
+                  onClick={() => setActiveSection('settings')}
+                  justifyContent="flex-start"
+                >
+                  <HStack gap={2}>
+                    <FiSettings />
+                    <Text>⚙️ 設定</Text>
+                  </HStack>
+                </Button>
+                <Button
+                  variant={activeSection === 'controls' ? 'solid' : 'ghost'}
+                  colorPalette="blue"
+                  onClick={() => setActiveSection('controls')}
+                  justifyContent="flex-start"
+                >
+                  <HStack gap={2}>
+                    <FiMic />
+                    <Text>🎙️ 制御・状態</Text>
+                  </HStack>
+                </Button>
+              </VStack>
+            </Box>
+          )}
 
-          {/* 右侧内容区 */}
-          <Box p="4" overflow="auto">
+          {/* 内容区 */}
+          <Box p={{ base: 3, md: 4 }} overflow="auto">
             {/* 聊天 & 历史区域 */}
             {activeSection === 'chat' && (
               <VStack gap={4} align="stretch" h="full">
@@ -342,7 +387,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ isOpen, onClose }) => {
                   border="1px solid"
                   borderColor="gray.200"
                   borderRadius="md"
-                  p="4"
+                  p={{ base: 3, md: 4 }}
                 >
                   <Heading size="md" mb="3" color="gray.800">🤖 AI状態</Heading>
                   <HStack gap={4}>
@@ -364,7 +409,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ isOpen, onClose }) => {
                   border="1px solid"
                   borderColor="gray.200"
                   borderRadius="md"
-                  p="4"
+                  p={{ base: 3, md: 4 }}
                 >
                   <Heading size="md" mb="3" color="gray.800">🎙️ 音声制御</Heading>
                   <HStack gap={4}>
@@ -402,7 +447,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ isOpen, onClose }) => {
                   border="1px solid"
                   borderColor="gray.200"
                   borderRadius="md"
-                  p="4"
+                  p={{ base: 3, md: 4 }}
                 >
                   <Heading size="md" mb="3" color="gray.800">💬 テキスト入力</Heading>
                   <InputGroup>
